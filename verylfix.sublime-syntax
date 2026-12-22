@@ -1,0 +1,78 @@
+%YAML 1.2
+---
+
+name: Veryl Fixed
+file_extensions: [verylfix]
+
+scope: source.verylfix
+
+contexts:
+  main:
+    - match: '\{\{\{'
+      scope: punctuation.definition.embedded.begin.verylfix
+      push: embed_body
+    - match: '\b(function)\s+((?:r#)?[a-zA-Z_][0-9a-zA-Z_$]*)'
+      captures:
+        1: keyword.declaration.verylfix
+        2: entity.name.function.verylfix
+    - match: '\b(module|package|interface|struct|enum|union)\s+((?:r#)?[a-zA-Z_][0-9a-zA-Z_$]*)'
+      captures:
+        1: keyword.declaration.verylfix
+        2: entity.name.type.verylfix
+    - match: \b(embed|enum|function|include|interface|modport|module|package|proto|pub|struct|union|unsafe)\b
+      scope: keyword.declaration.verylfix
+    - match: \b(alias|always_comb|always_ff|assign|as|bind|block|connect|const|final|gen|import|initial|inst|let|mixin|param|return|break|type|var)\b
+      scope: keyword.other.verylfix
+    - match: \b(false|lsb|msb|true)\b
+      scope: constant.language.verylfix
+    - match: \b(case|default|else|if_reset|if|inside|outside|switch|for|in|repeat|rev|step)\b
+      scope: keyword.control.verylfix
+    - match: \b(bit|bbool|lbool|clock|clock_posedge|clock_negedge|f32|f64|i8|i16|i32|i64|logic|reset|reset_async_high|reset_async_low|reset_sync_high|reset_sync_low|signed|string|tri|p8|p16|p32|p64|u8|u16|u32|u64)\b
+      scope: storage.type.verylfix
+    - match: \b(converse|inout|input|output|same)\b
+      scope: storage.modifier.verylfix
+    - match: '\b[0-9]+(?:_[0-9]+)*\.[0-9]+(?:_[0-9]+)*[eE][+-]?[0-9]+(?:_[0-9]+)*'
+      scope: constant.numeric.float.verylfix
+    - match: '\b[0-9]+(?:_[0-9]+)*\.[0-9]+(?:_[0-9]+)*'
+      scope: constant.numeric.float.verylfix
+    - match: '(?:\b[0-9]+(?:_[0-9]+)*)?''[sS]?[bhodBHOD][0-9a-fA-FxzXZ]+(?:_[0-9a-fA-FxzXZ]+)*'
+      scope: constant.numeric.integer.verylfix
+    - match: '(?:\b[0-9]+(?:_[0-9]+)*)?''[01xzXZ]'
+      scope: constant.numeric.integer.verylfix
+    - match: '\b[0-9]+(?:_[0-9]+)*'
+      scope: constant.numeric.integer.verylfix
+    - match: '(<<<=|>>>=|<<<|>>>|<<=|>>=|==\?|!=\?|\^~|~\^|~&|~\||\+=|-=|\*=|/=|%=|&=|\|=|\^=|<>|\*\*|<<|>>|<=|>=|<:|>:|==|!=|&&|\|\||->|\+:|-:|\+|-|\*|/|%|=|&|\||\^|~|!)'
+      scope: keyword.operator.verylfix
+    - match: '`[a-zA-Z0-9_]+'
+      scope: constant.language.verylfix
+    - match: '[a-zA-Z0-9_]+'
+      scope: identifier.verylfix
+    - include: string
+    - include: comments
+
+  embed_body:
+    - match: '\}\}\}'
+      scope: punctuation.definition.embedded.end.verylfix
+      pop: true
+
+  string:
+    - match: '"'
+      push:
+        - meta_scope: string.quoted.double.verylfix
+        - match: \\.
+          scope: constant.character.escape.verylfix
+        - match: '"'
+          pop: true
+
+  comments:
+    - match: /\*
+      captures:
+        0: punctuation.definition.comment.verylfix
+      push:
+        - meta_scope: comment.block.verylfix
+        - match: \*/
+          pop: true
+    - match: (//).*$\n?
+      scope: comment.line.double-slash.verylfix
+      captures:
+        1: punctuation.definition.comment.verylfix
